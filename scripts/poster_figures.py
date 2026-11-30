@@ -640,3 +640,38 @@ def fig_shuffle_compact(csv, res, out):
     fig.savefig(f'{out}/04b_shuffle_diagram_compact.pdf')
     plt.close(fig)
     print('saved 04b_shuffle_diagram_compact')
+
+
+# ---------- compact memory-test strip for the Canva Methods column ----------
+
+def fig_memory_compact(res, out):
+    m = pd.read_csv(f'{res}/markov_models.csv')
+    counts = m.best_cv_order.value_counts().reindex([0, 1, 2, 3], fill_value=0)
+    who = {o: ', '.join(m[m.best_cv_order == o].shooter) for o in (1, 2, 3)}
+    fig = plt.figure(figsize=(8, 2.7))
+    fig.text(0.03, 0.9, 'Best at predicting left-out games', fontsize=15, fontweight='bold', color=INK, va='center')
+    ax = fig.add_axes([0.25, 0.08, 0.36, 0.68])
+    labels = ['No memory', 'Last 1 shot', 'Last 2 shots', 'Last 3 shots']
+    y = np.arange(4)[::-1]
+    colors = [NAVY, LIGHT, LIGHT, LIGHT]
+    ax.barh(y, counts.values, color=colors, height=0.62)
+    for yi, c, o in zip(y, counts.values, counts.index):
+        txt = f'{c} players' if o == 0 else f'{c} ({who[o]})'
+        ax.text(c + 0.15, yi, txt, va='center', fontsize=12.5, color=NAVY if o == 0 else INK2,
+                fontweight='bold' if o == 0 else 'normal')
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=13, color=INK)
+    ax.tick_params(axis='y', length=0)
+    ax.set_xlim(0, 9)
+    ax.set_xticks([])
+    for sp in ('left', 'bottom'):
+        ax.spines[sp].set_visible(False)
+    # fit test callout
+    fig.add_artist(plt.Line2D([0.7, 0.7], [0.1, 0.85], color=LIGHT, lw=1.2))
+    fig.text(0.74, 0.62, '0 of 27', fontsize=34, fontweight='bold', color=NAVY, va='center')
+    fig.text(0.74, 0.33, 'likelihood ratio tests\nsignificant after Holm', fontsize=12.5, color=INK2,
+             va='center', linespacing=1.3)
+    fig.savefig(f'{out}/09b_memory_test_compact.png', dpi=300)
+    fig.savefig(f'{out}/09b_memory_test_compact.pdf')
+    plt.close(fig)
+    print('saved 09b_memory_test_compact')
