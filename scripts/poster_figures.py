@@ -748,3 +748,62 @@ def fig_shuffle_vertical(csv, res, out):
     fig.savefig(f'{out}/04c_shuffle_diagram_vertical.pdf')
     plt.close(fig)
     print('saved 04c_shuffle_diagram_vertical')
+
+
+# ---------- compact Markov chain diagram for the Canva Topic column (4:3) ----------
+
+def fig_markov_compact(csv, out):
+    f = pd.read_csv(csv).sort_values(['date', 'game_id', 'play_number'])
+    d = f[f.player == 'Cameron Boozer']
+    am = af = bm = bf = 0
+    for _, g in d.groupby('game_id'):
+        s = g.made.tolist()
+        for i in range(1, len(s)):
+            if s[i - 1]:
+                am += 1; bm += s[i]
+            else:
+                af += 1; bf += s[i]
+    a, b = bm / am, bf / af
+    pi = b / (1 - a + b)
+
+    fig = plt.figure(figsize=(8, 6))
+    ax = fig.add_axes([0.0, 0.06, 0.56, 0.9])
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 10.7)
+    ax.set_aspect('equal')
+    ax.axis('off')
+    mk, ms, r = (2.6, 5.2), (7.4, 5.2), 1.45
+    ax.add_patch(Circle(mk, r, color=BLUE))
+    ax.add_patch(Circle(ms, r, facecolor='white', edgecolor=BLUE, lw=3.5))
+    ax.text(*mk, 'Make', ha='center', va='center', fontsize=19, fontweight='bold', color='white')
+    ax.text(*ms, 'Miss', ha='center', va='center', fontsize=19, fontweight='bold', color=BLUE)
+    _arrow(ax, (mk[0] + 1.0, mk[1] + 1.05), (ms[0] - 1.0, ms[1] + 1.05), rad=-0.35, lw=2.6)
+    _arrow(ax, (ms[0] - 1.0, ms[1] - 1.05), (mk[0] + 1.0, mk[1] - 1.05), rad=-0.35, lw=2.6)
+    ax.text(5.0, 7.75, '1 − a', ha='center', fontsize=18, color=INK)
+    ax.text(5.0, 2.65, 'b', ha='center', va='top', fontsize=21, color=INK, fontweight='bold')
+    _arrow(ax, (mk[0] - 0.62, mk[1] + 1.32), (mk[0] + 0.62, mk[1] + 1.32), rad=-2.2, color=ORANGE, lw=2.8)
+    ax.text(mk[0], mk[1] + 3.2, 'a', ha='center', fontsize=23, color=ORANGE, fontweight='bold')
+    _arrow(ax, (ms[0] - 0.62, ms[1] - 1.32), (ms[0] + 0.62, ms[1] - 1.32), rad=2.2, lw=2.6)
+    ax.text(ms[0], ms[1] - 3.55, '1 − b', ha='center', fontsize=18, color=INK)
+    ax.text(5.0, 0.25, 'a = P(make | make)    b = P(make | miss)', ha='center', fontsize=13.5, color=INK2)
+
+    x0 = 0.6
+    fig.text(x0, 0.88, 'Hot hand means', fontsize=15, color=INK2, va='center')
+    fig.text(x0, 0.81, 'a > b', fontsize=30, fontweight='bold', color=ORANGE, va='center')
+    fig.add_artist(plt.Line2D([x0, 0.96], [0.74, 0.74], color=LIGHT, lw=1.2))
+    fig.text(x0, 0.69, "Boozer's real chain", fontsize=15, fontweight='bold', color=NAVY, va='center')
+    fig.text(x0, 0.615, f'a = {a:.3f}'.replace('0.', '.'), fontsize=21, color=INK, va='center')
+    fig.text(x0, 0.545, f'b = {b:.3f}'.replace('0.', '.'), fontsize=21, color=INK, va='center')
+    fig.text(x0, 0.475, f'({bm} of {am} after a make,\n {bf} of {af} after a miss)', fontsize=11.5, color=INK2,
+             va='center', linespacing=1.3)
+    fig.text(x0, 0.395, 'a ≈ b: no sign of a hot hand', fontsize=14, fontweight='semibold', color=INK, va='center')
+    fig.add_artist(plt.Line2D([x0, 0.96], [0.335, 0.335], color=LIGHT, lw=1.2))
+    fig.text(x0, 0.285, 'Long-run make rate', fontsize=15, fontweight='bold', color=NAVY, va='center')
+    fig.text(x0, 0.19, r'$\pi = \dfrac{b}{1 - a + b}$' + f' = {pi:.3f}'.replace('0.', '.'), fontsize=19, color=INK,
+             va='center')
+    fig.text(x0, 0.095, f"matches his FG% ({d.made.mean():.3f})".replace('(0.', '(.'), fontsize=13, color=INK2,
+             va='center')
+    fig.savefig(f'{out}/03b_markov_chain_compact.png', dpi=300)
+    fig.savefig(f'{out}/03b_markov_chain_compact.pdf')
+    plt.close(fig)
+    print('saved 03b_markov_chain_compact')
