@@ -675,3 +675,76 @@ def fig_memory_compact(res, out):
     fig.savefig(f'{out}/09b_memory_test_compact.pdf')
     plt.close(fig)
     print('saved 09b_memory_test_compact')
+
+
+# ---------- vertical shuffle diagram for the Canva Methods column ----------
+
+def fig_shuffle_vertical(csv, res, out):
+    f = pd.read_csv(csv).sort_values(['date', 'game_id', 'play_number'])
+    official = pd.read_csv(f'{res}/shuffle_tests.csv').set_index(['shooter', 'k'])
+    off = official.loc[('Cameron Boozer', 3)]
+    g = f[(f.player == 'Cameron Boozer') & (f.opponent.str.contains('Boston College'))]
+    seq = g.made.tolist()
+    local = np.random.default_rng(11)
+    shuffles = [list(local.permutation(seq)) for _ in range(3)]
+    obs, null = null_draws(f[f.player == 'Cameron Boozer'], k_list=(3,))[3]
+
+    W_, H_ = 6.0, 7.8
+    fig = plt.figure(figsize=(W_, H_))
+    # top block: dots, drawn in inch-like coordinates
+    ax = fig.add_axes([0.0, 0.48, 1.0, 0.52])
+    ax.set_xlim(0, W_)
+    ax.set_ylim(0, H_ * 0.52)
+    ax.axis('off')
+    step, r, x0 = 0.32, 0.12, 0.42
+
+    def row(s, y):
+        for i, m in enumerate(s):
+            if m:
+                ax.add_patch(Circle((x0 + i * step, y), r, color=BLUE))
+            else:
+                ax.add_patch(Circle((x0 + i * step, y), r, facecolor='white', edgecolor=BLUE, lw=1.8))
+
+    top = H_ * 0.52
+    ax.text(0.3, top - 0.25, 'Real game', fontsize=17, fontweight='bold', color=INK, va='center')
+    ax.text(2.05, top - 0.25, 'Boozer vs. Boston College', fontsize=12.5, color=INK2, va='center')
+    row(seq, top - 0.65)
+    mid = x0 + 8 * step
+    _arrow(ax, (mid, top - 0.9), (mid, top - 1.45), color=GRAY, lw=2)
+    ax.text(mid + 0.18, top - 1.17, 'shuffle the order', fontsize=13, color=INK2, va='center')
+    ax.text(0.3, top - 1.75, 'Shuffled', fontsize=17, fontweight='bold', color=INK, va='center')
+    for j, s in enumerate(shuffles):
+        row(s, top - 2.15 - j * 0.38)
+    for yy in (top - 3.15, top - 3.3, top - 3.45):
+        ax.add_patch(Circle((mid, yy), 0.045, color=GRAY))
+    ax.text(0.3, top - 3.75, '× 10,000 in every game', fontsize=14, fontweight='bold', color=NAVY, va='center')
+    ax.text(W_ - 0.3, top - 3.75, 'same 9 makes, new order', fontsize=12.5, color=INK2, va='center',
+            ha='right')
+    # arrow into histogram
+    fig.add_artist(FancyArrowPatch((0.5, 0.475), (0.5, 0.425), transform=fig.transFigure,
+                                   arrowstyle='-|>', mutation_scale=24, color=GRAY, lw=2.2))
+    # histogram
+    fig.text(0.05, 0.395, '10,000 shuffled seasons', fontsize=17, fontweight='bold', color=INK, va='center')
+    fig.text(0.05, 0.36, 'Boozer, D3 (after 3 straight makes)', fontsize=12.5, color=INK2, va='center')
+    hx = fig.add_axes([0.07, 0.14, 0.86, 0.19])
+    bins = np.linspace(-0.45, 0.55, 33)
+    hx.hist(null, bins=bins, color=LIGHT, edgecolor='white', linewidth=0.8)
+    t = hx.get_ylim()[1]
+    hx.plot([off.D_null_mean] * 2, [0, t * 1.1], color=GRAY, lw=2.4)
+    hx.plot([obs] * 2, [0, t * 1.1], color=ORANGE, lw=3)
+    hx.set_ylim(0, t * 1.45)
+    hx.text(off.D_null_mean - 0.02, t * 1.27, f'Chance {off.D_null_mean:+.3f}', color=GRAY, fontsize=12.5,
+            fontweight='bold', ha='right', va='center')
+    hx.text(obs + 0.02, t * 1.27, f'Real {obs:+.3f}', color=ORANGE, fontsize=12.5, fontweight='bold',
+            ha='left', va='center')
+    hx.set_yticks([])
+    hx.spines['left'].set_visible(False)
+    hx.set_xticks([-0.25, 0, 0.25, 0.5])
+    hx.set_xticklabels(['-0.25', '0', '+0.25', '+0.50'], fontsize=12)
+    fig.text(0.05, 0.055, f'p = {off.p_hot:.2f}', fontsize=21, fontweight='bold', color=NAVY, va='center')
+    fig.text(0.37, 0.055, f'{off.p_hot:.0%} of shuffles were at least\nas hot as the real season',
+             fontsize=12.5, color=INK2, va='center', linespacing=1.3)
+    fig.savefig(f'{out}/04c_shuffle_diagram_vertical.png', dpi=300)
+    fig.savefig(f'{out}/04c_shuffle_diagram_vertical.pdf')
+    plt.close(fig)
+    print('saved 04c_shuffle_diagram_vertical')
