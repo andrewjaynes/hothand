@@ -212,8 +212,9 @@ def fig_effects(nulls, official, order, out):
         ax.spines['left'].set_visible(False)
         ax.set_title(f'k = {k}', fontsize=15, fontweight='bold', color=INK, pad=8)
         ax.set_xlabel('← colder      hotter →', fontsize=11)
-    fig.text(0.055, 0.055, 'Orange: Isaiah Evans after 3 makes falls outside the bar on the cold side (raw p = 0.009),\n'
-             'but not after correcting for 27 tests (Holm p = 0.24).',
+    ev = official.loc[('Isaiah Evans', 3)]
+    fig.text(0.055, 0.055, f'Orange: Isaiah Evans after 3 makes falls outside the bar on the cold side (raw p = {ev.p_cold:.3f}),\n'
+             f'but not after correcting for 27 tests (Holm p = {ev.p_cold_holm:.2f}).',
              fontsize=11.5, color=INK2, va='center', linespacing=1.35)
     save(fig, out, '06_effects_vs_chance')
 

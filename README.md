@@ -22,7 +22,10 @@ scripts/
   shuffle_test_preview.py       quick within-game shuffle test for two players
   analysis.py                   full analysis: shuffle tests, Markov models, power, shot selection
   poster_figures.py             builds every poster image in poster/
+  paper_matrix.py               builds the transition matrix figure in paper/
 poster/                         print-ready poster images (PNG 300 dpi + PDF), plus an assembly map
+paper/
+  transition_matrix.png/.pdf    2-state transition matrix figure for the write-up
 results/
   shuffle_tests.csv             D_k, shuffled baseline, p-values (raw and Holm) per shooter and k
   stratified_tests.csv          same test, shuffling 2s and 3s separately
@@ -53,13 +56,14 @@ Always count streaks within a game. A make at the end of one game should not car
 
 ## Running the scripts
 
-Requires Python 3 with pandas, numpy, scipy, and pyarrow.
+Requires Python 3 with pandas, numpy, scipy, matplotlib, and pyarrow. The poster figures use the Inter font if it's installed.
 
 ```
-pip install pandas numpy scipy pyarrow
+pip install pandas numpy scipy matplotlib pyarrow
 
 python scripts/analysis.py data/duke_fga_2025_26.csv results   # about 2 minutes
 python scripts/poster_figures.py data/duke_fga_2025_26.csv results poster
+python scripts/paper_matrix.py paper
 
 python scripts/summary.py data/duke_fga_2025_26.csv data/summary_conditional_probs.csv
 python scripts/shuffle_test_preview.py data/duke_fga_2025_26.csv
@@ -71,7 +75,9 @@ To rebuild the CSV from scratch, first get `mbb/pbp/parquet/play_by_play_2026.pa
 python scripts/build_dataset.py <path to hoopR-mbb-data> data/duke_fga_2025_26.csv
 ```
 
-## Still to do
+## Status
+
+The project is finished. The final poster was put together in Canva (not in this repo) from the figures in `poster/` and presented at the Dec 4 poster session.
 
 - [x] Full shuffle test (10,000 shuffles) for every player with 90+ attempts, k = 1, 2, 3
 - [x] Fit order 1, 2, and 3 Markov chains and compare them to the independent model
@@ -79,8 +85,8 @@ python scripts/build_dataset.py <path to hoopR-mbb-data> data/duke_fga_2025_26.c
 - [x] Check whether shot selection (3s vs. 2s) changes after makes
 - [x] Correct for multiple comparisons
 - [x] Charts for the poster (see poster/00_assembly_map.png)
-- [ ] ~3 page write-up
-- [ ] Optional: shot distance from court coordinates as another difficulty control
+- [x] ~3 page write-up (submitted on Gradescope; not in this repo)
+- [ ] Optional, not done: shot distance from court coordinates as another difficulty control
 
 ## Deadlines
 

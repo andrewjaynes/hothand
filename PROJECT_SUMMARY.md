@@ -17,11 +17,11 @@ Just checking D_k > 0 is biased, and the bias differs by player. Miller and Sanj
 ## Results
 
 - **No player had a significant hot hand** (all Holm-corrected p = 1.0). Cameron Boozer's .612 after three makes (vs. .500 after three misses) is just 0.046 above the shuffled baseline (p = 0.29).
-- **Cold, not hot.** Isaiah Evans hit 5 of 22 after three makes (raw p = 0.009, Holm p = 0.24).
+- **Cold, not hot.** Isaiah Evans hit 5 of 22 after three makes (raw p = 0.009, Holm p = 0.23).
 - **No team momentum.** Duke shot .480 after a make vs. .499 after a miss (p = 0.79).
 - **Independent model wins** on held-out games for 6 of 9 players; no likelihood ratio test survived correction.
 - **Power is limited.** A hot hand worth 10 percentage points would be caught 64% of the time for Boozer (522 shots) but 32% for a 210-shot player.
-- **Shot selection shifts.** After a make, Caleb Foster's next shot was a three 52% of the time vs. 32% after a miss (Fisher p = 0.005), and Ngongba and Khamenia shifted similarly. Shuffling 2s and 3s separately still found no hot hand.
+- **Shot selection shifts.** After a make, Caleb Foster's next shot was a three 52% of the time vs. 31% after a miss (Fisher p = 0.005). Ngongba also shifted (20% vs. 8%, p = 0.04), and Khamenia's shift was borderline (69% vs. 51%, p = 0.05). Shuffling 2s and 3s separately still found no hot hand.
 
 ## Conclusion
 
